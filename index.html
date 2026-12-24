@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ぱらどり</title>
+<meta name="theme-color" content="#9ccbdd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ぱらどり">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bird" viewBox="0 0 64 56">
+    <g stroke="#1c2b45" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M33 45v9M41 45v9" fill="none"/>
+      <path d="M23 29 9 37l-7 9 11-2 15-6z" fill="#f7dfb4"/>
+      <path d="M9 37l-7 9 11-2z" fill="#1c2b45"/>
+      <path d="M22 28 13 34l5 8 10-5z" fill="#e4573d"/>
+      <path d="M40 9l-5-7M44 8l0-7M47 9l6-6" fill="none"/>
+      <path d="M22 34C21 20 31 8 44 8c9 0 14 6 14 13 0 15-9 25-20 25-9 0-15-4-16-12z" fill="#fff"/>
+      <path d="M22 34C21 20 31 8 44 8c8 0 13 5 14 11-9 1-13 3-18 9-5 7-11 9-18 6z" fill="#3f6fb5"/>
+      <path d="M57 18l7 4-7 4z" fill="#f0b429"/>
+    </g>
+    <circle cx="49" cy="17" r="3.4" fill="#fff"/><circle class="eye" cx="50" cy="17" r="2" fill="#1c2b45"/>
+    <path class="wing" d="M28 27c8-3 14 0 15 6-6 6-14 5-19 0z" fill="#2c5391" stroke="#1c2b45" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M3 15 13 5l7 6-9 9H7zM8 10l7 6M11 20h10"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="M4 12l8-8 7 8-8 7zM9 7 7 3M4 12h15"/><path d="M21 15c2 3 1 5 0 5s-2-2 0-5z" fill="currentColor"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M4 9h10c4 0 6 3 6 6s-2 5-6 5h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 4l5 5-5 5M20 9H10c-4 0-6 3-6 6s2 5 6 5h3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11c0-4 3-5 6-5h9M16 3l3 3-3 3M20 13c0 4-3 5-6 5H5M8 21l-3-3 3-3"/></symbol>
+  </g>
+</svg>
+
+<main id="home">
+  <header class="hero">
+    <svg class="bird big"><use href="#bird"/></svg>
+    <h1>ぱらどり</h1>
+    <button id="new" class="btn main">新しく描く</button>
+  </header>
+  <ul id="shelf"></ul>
+</main>
+
+<main id="editor" hidden>
+  <header class="bar">
+    <button class="btn" id="back">一覧</button>
+    <input id="title" maxlength="30" aria-label="題名" placeholder="無題" autocomplete="off">
+    <button class="btn" id="openOut">書き出す</button>
+  </header>
+  <section class="wire" id="wire"><div id="line"><svg class="bird" id="walker"><use href="#bird"/></svg><div id="pages"></div></div></section>
+  <section class="stage" id="stage"><canvas id="paper" width="320" height="240" aria-label="描くところ"></canvas></section>
+  <section class="move">
+    <button class="btn ic" id="prev" aria-label="前のページ"><svg><use href="#i-prev"/></svg></button>
+    <button class="btn ic play" id="play" aria-label="再生"><svg><use href="#i-play"/></svg></button>
+    <button class="btn ic" id="next" aria-label="次のページ"><svg><use href="#i-next"/></svg></button>
+    <output id="count">1/1</output>
+    <label class="speed">速さ<input type="range" id="speed" min="1" max="8" step="1"><b id="speedN">5</b></label>
+    <button class="btn ic" id="loop" aria-label="くり返す"><svg><use href="#i-loop"/></svg></button>
+  </section>
+  <section class="tray">
+    <div class="row" id="tools" role="group" aria-label="道具">
+      <button class="btn ic" data-tool="pen" aria-label="ペン"><svg><use href="#i-pen"/></svg></button>
+      <button class="btn ic" data-tool="eraser" aria-label="消しゴム"><svg><use href="#i-eraser"/></svg></button>
+      <button class="btn ic" data-tool="fill" aria-label="塗りつぶし"><svg><use href="#i-fill"/></svg></button>
+      <button class="btn ic" data-tool="move" aria-label="絵を動かす"><svg><use href="#i-move"/></svg></button>
+      <span class="gap"></span>
+      <button class="btn ic" id="undo" aria-label="元に戻す"><svg><use href="#i-undo"/></svg></button>
+      <button class="btn ic" id="redo" aria-label="やり直す"><svg><use href="#i-redo"/></svg></button>
+    </div>
+    <div class="row" id="inks" role="group" aria-label="色"></div>
+    <div class="row"><div class="set" id="sizes" role="group" aria-label="太さ"></div><div class="set" id="pats" role="group" aria-label="模様"></div></div>
+    <div class="row">
+      <div class="set" id="layers" role="group" aria-label="レイヤー"><button class="btn" data-layer="0">前</button><button class="btn" data-layer="1">後ろ</button></div>
+      <button class="btn" id="onion">透かし <b>1</b></button>
+      <button class="btn" id="openPage">ページ</button>
+      <button class="btn" id="openSound">音</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dPage"><h2>ページ</h2>
+  <div class="grid">
+    <button class="btn" id="pAdd">後ろに足す</button><button class="btn" id="pDup">複製</button>
+    <button class="btn" id="pLeft">前へ移す</button><button class="btn" id="pRight">後ろへ移す</button>
+    <button class="btn" id="pClear">このレイヤーを白紙に</button><button class="btn" id="pDel">ページを消す</button>
+  </div>
+  <h3>紙の色</h3><div class="row" id="papers"></div>
+  <button class="btn main close">閉じる</button></dialog>
+
+<dialog id="dSound"><h2>音</h2>
+  <div id="sounds"></div><p class="err" id="micErr" role="alert"></p>
+  <button class="btn main close">閉じる</button></dialog>
+
+<dialog id="dOut"><h2>書き出す</h2>
+  <div class="grid" id="outPick"><button class="btn" id="mkGif">GIF</button><button class="btn" id="mkMov">動画（音つき）</button></div>
+  <div id="outBusy" hidden><progress id="prog" max="1" value="0"></progress></div>
+  <div id="outDone" hidden><div id="outView"></div><div class="grid"><a class="btn main" id="save">保存</a><button class="btn" id="share">共有</button></div></div>
+  <p class="err" id="outErr" role="alert"></p>
+  <button class="btn close">閉じる</button></dialog>
+
+<dialog id="dDel"><h2 id="delName"></h2><p>消すと元に戻せません。</p>
+  <div class="grid"><button class="btn close">やめる</button><button class="btn danger" id="delYes">消す</button></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
