@@ -33,6 +33,7 @@
     <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M3 15 13 5l7 6-9 9H7zM8 10l7 6M11 20h10"/></symbol>
     <symbol id="i-fill" viewBox="0 0 24 24"><path d="M4 12l8-8 7 8-8 7zM9 7 7 3M4 12h15"/><path d="M21 15c2 3 1 5 0 5s-2-2 0-5z" fill="currentColor"/></symbol>
     <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M4 8V4h4M11 4h3M17 4h3v4M20 11v3M20 17v3h-3M13 20h-3M7 20H4v-3M4 14v-3"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M4 9h10c4 0 6 3 6 6s-2 5-6 5h-3"/></symbol>
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 4l5 5-5 5M20 9H10c-4 0-6 3-6 6s2 5 6 5h3"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
@@ -40,6 +41,8 @@
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-wide" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-narrow" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
     <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11c0-4 3-5 6-5h9M16 3l3 3-3 3M20 13c0 4-3 5-6 5H5M8 21l-3-3 3-3"/></symbol>
   </g>
 </svg>
@@ -51,23 +54,28 @@
     <button id="new" class="btn main">新しく描く</button>
   </header>
   <ul id="shelf"></ul>
+  <button class="btn" id="load">ファイルを開く</button><input type="file" id="loadFile" hidden>
 </main>
 
 <main id="editor" hidden>
   <header class="bar">
     <button class="btn" id="back">一覧</button>
     <input id="title" maxlength="30" aria-label="題名" placeholder="無題" autocomplete="off">
+    <button class="btn ic" id="wide" aria-label="広く描く"><svg><use href="#i-wide"/></svg></button>
     <button class="btn" id="openOut">書き出す</button>
   </header>
   <section class="wire" id="wire"><div id="line"><svg class="bird" id="walker"><use href="#bird"/></svg><div id="pages"></div></div></section>
-  <section class="stage" id="stage"><canvas id="paper" width="320" height="240" aria-label="描くところ"></canvas></section>
+  <section class="stage" id="stage"><canvas id="paper" width="320" height="240" aria-label="描くところ"></canvas><button class="btn" id="zoom" aria-label="拡大をやめる" hidden></button><div id="selbar" hidden></div></section>
   <section class="move">
+    <button class="btn ic only" id="kit" aria-label="道具" aria-expanded="false"></button>
+    <button class="btn ic only" id="undo2" aria-label="元に戻す"><svg><use href="#i-undo"/></svg></button>
     <button class="btn ic" id="prev" aria-label="前のページ"><svg><use href="#i-prev"/></svg></button>
     <button class="btn ic play" id="play" aria-label="再生"><svg><use href="#i-play"/></svg></button>
     <button class="btn ic" id="next" aria-label="次のページ"><svg><use href="#i-next"/></svg></button>
     <output id="count">1/1</output>
     <label class="speed">速さ<input type="range" id="speed" min="1" max="8" step="1"><b id="speedN">5</b></label>
     <button class="btn ic" id="loop" aria-label="くり返す"><svg><use href="#i-loop"/></svg></button>
+    <button class="btn ic only" id="narrow" aria-label="元の画面に戻す"><svg><use href="#i-narrow"/></svg></button>
   </section>
   <section class="tray">
     <div class="row" id="tools" role="group" aria-label="道具">
@@ -75,6 +83,7 @@
       <button class="btn ic" data-tool="eraser" aria-label="消しゴム"><svg><use href="#i-eraser"/></svg></button>
       <button class="btn ic" data-tool="fill" aria-label="塗りつぶし"><svg><use href="#i-fill"/></svg></button>
       <button class="btn ic" data-tool="move" aria-label="絵を動かす"><svg><use href="#i-move"/></svg></button>
+      <button class="btn ic" data-tool="select" aria-label="範囲を選ぶ"><svg><use href="#i-select"/></svg></button>
       <span class="gap"></span>
       <button class="btn ic" id="undo" aria-label="元に戻す"><svg><use href="#i-undo"/></svg></button>
       <button class="btn ic" id="redo" aria-label="やり直す"><svg><use href="#i-redo"/></svg></button>
@@ -93,18 +102,26 @@
 <dialog id="dPage"><h2>ページ</h2>
   <div class="grid">
     <button class="btn" id="pAdd">後ろに足す</button><button class="btn" id="pDup">複製</button>
+    <button class="btn" id="pCopy">コピー</button><button class="btn" id="pPaste">貼り付け</button>
     <button class="btn" id="pLeft">前へ移す</button><button class="btn" id="pRight">後ろへ移す</button>
     <button class="btn" id="pClear">このレイヤーを白紙に</button><button class="btn" id="pDel">ページを消す</button>
   </div>
+  <div class="grid more"><button class="btn" id="carry">絵を写して足す</button><button class="btn" id="photo">写真を取り込む</button></div><input type="file" id="photoFile" accept="image/*" hidden>
   <h3>紙の色</h3><div class="row" id="papers"></div>
   <button class="btn main close">閉じる</button></dialog>
+
+<dialog id="dPhoto"><h2>写真</h2>
+  <canvas id="phView" width="320" height="240"></canvas>
+  <label class="wideRange">明るさ<input type="range" id="phLight" min="-100" max="100" value="0"></label>
+  <div class="grid"><button class="btn" data-ph="0">点々</button><button class="btn" data-ph="1">くっきり</button>
+  <button class="btn close">やめる</button><button class="btn main" id="phOk">入れる</button></div></dialog>
 
 <dialog id="dSound"><h2>音</h2>
   <div id="sounds"></div><p class="err" id="micErr" role="alert"></p>
   <button class="btn main close">閉じる</button></dialog>
 
 <dialog id="dOut"><h2>書き出す</h2>
-  <div class="grid" id="outPick"><button class="btn" id="mkGif">GIF</button><button class="btn" id="mkMov">動画（音つき）</button></div>
+  <div class="grid" id="outPick"><button class="btn" id="mkGif">GIF</button><button class="btn" id="mkMov">動画（音つき）</button><button class="btn" id="mkFile">作品ファイル</button></div>
   <div id="outBusy" hidden><progress id="prog" max="1" value="0"></progress></div>
   <div id="outDone" hidden><div id="outView"></div><div class="grid"><a class="btn main" id="save">保存</a><button class="btn" id="share">共有</button></div></div>
   <p class="err" id="outErr" role="alert"></p>

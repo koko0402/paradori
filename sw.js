@@ -1,4 +1,4 @@
-const C='paradori-1',F=['./','index.html','style.css','app.js','manifest.webmanifest','icon.svg','icon.png'];
+const C='paradori-3',F=['./','index.html','style.css','app.js','manifest.webmanifest','icon.svg','icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('paradori-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
