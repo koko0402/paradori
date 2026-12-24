@@ -48,13 +48,17 @@
 </svg>
 
 <main id="home">
+  <nav id="tabs"><button class="btn" data-tab="desk">自分の作品</button><button class="btn" data-tab="plaza">広場</button><button class="btn" data-tab="check" hidden>確認</button></nav>
   <header class="hero">
     <svg class="bird big"><use href="#bird"/></svg>
     <h1>ぱらどり</h1>
     <button id="new" class="btn main">新しく描く</button>
   </header>
-  <ul id="shelf"></ul>
-  <button class="btn" id="load">ファイルを開く</button><input type="file" id="loadFile" hidden>
+  <section id="desk"><ul id="shelf" class="shelf"></ul>
+  <button class="btn" id="load">ファイルを開く</button><input type="file" id="loadFile" hidden></section>
+  <section id="plaza" hidden><ul id="posts" class="shelf"></ul><p id="postsMsg" role="status"></p><button class="btn" id="more" hidden>もっと見る</button>
+  <div id="sent" hidden><h3>自分の投稿</h3><ul id="sentList"></ul></div></section>
+  <section id="check" hidden><ul id="waits" class="shelf"></ul><p id="waitsMsg" role="status"></p></section>
 </main>
 
 <main id="editor" hidden>
@@ -123,14 +127,31 @@
   <button class="btn main close">閉じる</button></dialog>
 
 <dialog id="dOut"><h2>書き出す</h2>
-  <div class="grid" id="outPick"><button class="btn" id="mkGif">GIF</button><button class="btn" id="mkMov">動画（音つき）</button><button class="btn" id="mkFile">作品ファイル</button></div>
+  <div class="grid" id="outPick"><button class="btn" id="mkGif">GIF</button><button class="btn" id="mkMov">動画（音つき）</button><button class="btn" id="mkFile">作品ファイル</button><button class="btn" id="toPlaza">広場に投稿</button></div>
   <div id="outBusy" hidden><progress id="prog" max="1" value="0"></progress></div>
   <div id="outDone" hidden><div id="outView"></div><div class="grid"><a class="btn main" id="save">保存</a><button class="btn" id="share">共有</button></div></div>
   <p class="err" id="outErr" role="alert"></p>
   <button class="btn close">閉じる</button></dialog>
 
+<dialog id="dPost"><h2>広場に投稿</h2>
+  <form id="postForm"><label class="field">題名<input id="postTitle" maxlength="30" autocomplete="off"></label>
+  <label class="field">ペンネーム<input id="postPen" maxlength="12" autocomplete="off"></label>
+  <p>本名や学校名、連絡先は書かないでください。確認が終わると広場に載り、だれでも見られます。</p>
+  <button class="btn main" id="postGo">投稿する</button></form>
+  <p id="postOk" role="status" hidden>投稿しました。確認が終わると広場に載ります。</p>
+  <p class="err" id="postErr" role="alert"></p>
+  <button class="btn close">閉じる</button></dialog>
+
+<dialog id="dView"><h2 id="vTitle"></h2><p id="vPen"></p>
+  <canvas id="vPaper" width="320" height="240"></canvas>
+  <p class="err" id="vErr" role="alert"></p>
+  <div class="row" id="vBar"><button class="btn ic play" id="vPlay"></button><button class="btn" id="vFeather"></button><button class="btn" id="vReport">通報</button></div>
+  <div class="grid" id="vJudge"><button class="btn main" id="vYes">載せる</button><button class="btn danger" id="vNo">載せない</button></div>
+  <button class="btn close">閉じる</button></dialog>
+
 <dialog id="dDel"><h2 id="delName"></h2><p>消すと元に戻せません。</p>
   <div class="grid"><button class="btn close">やめる</button><button class="btn danger" id="delYes">消す</button></div></dialog>
 <script src="app.js"></script>
+<script src="plaza.js"></script>
 </body>
 </html>
