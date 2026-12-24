@@ -89,7 +89,9 @@
       <button class="btn ic" id="redo" aria-label="やり直す"><svg><use href="#i-redo"/></svg></button>
     </div>
     <div class="row" id="inks" role="group" aria-label="色"></div>
-    <div class="row"><div class="set" id="sizes" role="group" aria-label="太さ"></div><div class="set" id="pats" role="group" aria-label="模様"></div></div>
+    <div class="row"><div class="set" id="sizes" role="group" aria-label="太さ"></div></div>
+    <div class="row" id="penRow"><div class="set" id="nibs" role="group" aria-label="ペン先"></div><div class="set" id="pats" role="group" aria-label="模様"></div></div>
+    <div class="row" id="eraseRow" role="group" aria-label="消し方" hidden><button class="btn" data-whole="">なぞって消す</button><button class="btn" data-whole="1">線ごと消す</button></div>
     <div class="row">
       <div class="set" id="layers" role="group" aria-label="レイヤー"><button class="btn" data-layer="0">前</button><button class="btn" data-layer="1">後ろ</button></div>
       <button class="btn" id="onion">透かし <b>1</b></button>

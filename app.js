@@ -3,7 +3,7 @@ const W=320,H=240,N=W*H,RATE=22050,MAX=500;
 const FPS=[1,2,4,6,8,12,15,24];
 const PAPERS=[['白','#fdfdf9'],['空','#cfe6f2'],['砂','#f3dfae'],['夜','#1b2440']];
 const INKS=[null,['墨','#22242c'],['赤','#dd4433'],['青','#2b69cf'],['緑','#2f9458'],['黄','#f2b51d'],['白','#ffffff']];
-const SIZES=[1,3,6,12];
+const SIZES=[1,2,3,5,8,12],NIBS=['丸ペン','平筆','霧吹き'];
 const PATS=[()=>true,(x,y)=>(x+y)%2==0,(x,y)=>x%4==0&&y%4==0||x%4==2&&y%4==2,(x,y)=>y%4<2,(x,y)=>(x+y)%6<2];
 const SE=[['音1','#dd4433'],['音2','#2b69cf'],['音3','#2f9458'],['音4','#f2b51d']];
 const $=id=>document.getElementById(id);
@@ -14,7 +14,7 @@ const ink32=INKS.map(c=>c?pack(...rgb(c[1])):0),paper32=PAPERS.map(c=>pack(...rg
 /* 1ピクセル1バイト: 下4bit=前レイヤー 上4bit=後ろレイヤー */
 const newFrame=(data,paper=0,se=0)=>({data:data||new Uint8Array(N),paper,se,rle:null});
 let work=null,cur=0,playing=false;
-const ui={tool:'pen',ink:1,size:1,pat:0,layer:0,onion:1};
+const ui={tool:'pen',ink:1,size:2,nib:0,whole:false,pat:0,layer:0,onion:1};
 const frame=()=>work.frames[cur];
 
 /* ---------- 保存 ---------- */
@@ -105,12 +105,17 @@ function wide(on){$('editor').classList.toggle('wide',on);kit(false);if(work)go(
 let stroke=null;
 const put=(d,i,v)=>{d[i]=ui.layer?d[i]&15|v<<4:d[i]&240|v};
 const get=v=>ui.layer?v>>4:v&15;
-function stamp(d,cx,cy,v){const s=SIZES[ui.size],r=s/2,o=Math.floor(r);
+function stamp(d,cx,cy,v){const nib=v?ui.nib:0,s=nib===2?SIZES[ui.size]*2+4:SIZES[ui.size],r=s/2,o=Math.floor(r);
   for(let y=cy-o;y<cy-o+s;y++)for(let x=cx-o;x<cx-o+s;x++){if(x<0||y<0||x>=W||y>=H)continue;
     const dx=x-cx+o+.5-r,dy=y-cy+o+.5-r;if(s>1&&dx*dx+dy*dy>r*r+.3)continue;
+    if(nib===1&&Math.abs(x-cx+y-cy)>1||nib===2&&Math.random()>.05)continue;
     if(!v||PATS[ui.pat](x,y))put(d,y*W+x,v)}}
 function line(d,a,b,v){const n=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y),1);
-  for(let i=0;i<=n;i++)stamp(d,Math.round(a.x+(b.x-a.x)*i/n),Math.round(a.y+(b.y-a.y)*i/n),v)}
+  const dab=!v&&ui.whole?wipe:stamp;for(let i=0;i<=n;i++)dab(d,Math.round(a.x+(b.x-a.x)*i/n),Math.round(a.y+(b.y-a.y)*i/n),v)}
+function wipe(d,cx,cy){const r=Math.max(2,SIZES[ui.size]>>1);
+  for(let y=Math.max(0,cy-r);y<=Math.min(H-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(W-1,cx+r);x++){
+    const t=get(d[y*W+x]);if(!t)continue;const q=[y*W+x];put(d,q[0],0);
+    while(q.length){const i=q.pop(),a=i%W,b=i/W|0;for(let v=Math.max(0,b-1);v<=Math.min(H-1,b+1);v++)for(let u=Math.max(0,a-1);u<=Math.min(W-1,a+1);u++){const j=v*W+u;if(get(d[j])===t){put(d,j,0);q.push(j)}}}}}
 function flood(d,p){const s=p.y*W+p.x,t=get(d[s]),seen=new Uint8Array(N),q=[s];seen[s]=1;
   while(q.length){const i=q.pop(),x=i%W,y=i/W|0;if(PATS[ui.pat](x,y))put(d,i,ui.ink);
     for(const[j,ok]of[[i-1,x>0],[i+1,x<W-1],[i-W,y>0],[i+W,y<H-1]])if(ok&&!seen[j]&&get(d[j])===t){seen[j]=1;q.push(j)}}}
@@ -291,7 +296,7 @@ const press=(box,fn)=>[...$(box).querySelectorAll('button')].forEach(b=>b.setAtt
 function setTool(t){ui.tool=t;drop();sync();draw()}
 function sync(){
   $('tools').querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool));
-  press('inks',b=>+b.dataset.v===ui.ink);press('sizes',b=>+b.dataset.v===ui.size);press('pats',b=>+b.dataset.v===ui.pat);press('layers',b=>+b.dataset.layer===ui.layer);
+  press('inks',b=>+b.dataset.v===ui.ink);press('sizes',b=>+b.dataset.v===ui.size);press('nibs',b=>+b.dataset.v===ui.nib);press('eraseRow',b=>!!b.dataset.whole===ui.whole);$('penRow').hidden=ui.tool==='eraser';$('eraseRow').hidden=ui.tool!=='eraser';press('pats',b=>+b.dataset.v===ui.pat);press('layers',b=>+b.dataset.layer===ui.layer);
   $('kit').innerHTML=`<svg><use href="#i-${ui.tool}"/></svg>`;$('kit').style.boxShadow=`inset 0 -8px ${INKS[ui.ink][1]}`;
   $('onion').lastElementChild.textContent=ui.onion||'なし';if(!work)return;
   press('papers',b=>+b.dataset.v===frame().paper);$('speed').value=work.speed;$('speedN').textContent=work.speed;$('loop').setAttribute('aria-pressed',work.loop)}
@@ -299,8 +304,10 @@ function make(box,list,cls,fn,on){list.forEach((it,i)=>{if(!it)return;const b=do
 make('inks',INKS,'sw',(b,c)=>{b.style.background=c[1];b.setAttribute('aria-label',c[0])},i=>{ui.ink=i;if(ui.tool!=='fill')setTool('pen')});
 make('papers',PAPERS,'sw',(b,c)=>{b.style.background=c[1];b.setAttribute('aria-label',c[0])},i=>{const f=frame(),o=f.paper;if(o===i)return;const s=v=>()=>{f.paper=v;touch();thumb(f);go(work.frames.indexOf(f))};hist(s(o),s(i));s(i)()});
 make('sizes',SIZES,'btn mini',(b,s)=>{const d=document.createElement('span');d.className='dot';d.style.cssText=`width:${s*1.4+2}px;height:${s*1.4+2}px`;b.append(d);b.setAttribute('aria-label',`太さ${s}`)},i=>ui.size=i);
+make('nibs',NIBS,'btn mini',(b,n,i)=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#1c2b45';for(let y=0;y<16;y++)for(let z=0;z<16;z++){const d=Math.hypot(z-7.5,y-7.5);if(i===0?d<5:i===1?Math.abs(z+y-15)<2&&d<7:d<8&&(z*7+y*11)%9<2)x.fillRect(z,y,1,1)}b.append(c);b.setAttribute('aria-label',n)},i=>ui.nib=i);
 make('pats',PATS,'btn mini',(b,p,i)=>{const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');x.fillStyle='#1c2b45';for(let y=0;y<12;y++)for(let z=0;z<12;z++)if(p(z,y))x.fillRect(z,y,1,1);b.append(c);b.setAttribute('aria-label',`模様${i+1}`)},i=>ui.pat=i);
 $('tools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{setTool(b.dataset.tool)});
+$('eraseRow').querySelectorAll('button').forEach(b=>b.onclick=()=>{ui.whole=!!b.dataset.whole;sync()});
 $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{ui.layer=+b.dataset.layer;drop();sync();draw()});
 $('onion').onclick=()=>{ui.onion=(ui.onion+1)%4;sync();draw()};
 $('undo').onclick=$('undo2').onclick=undo;$('wide').onclick=()=>wide(true);$('narrow').onclick=()=>wide(false);$('zoom').onclick=()=>look(1,0,0);$('kit').onclick=()=>kit(!$('editor').classList.contains('open'));

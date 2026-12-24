@@ -111,3 +111,5 @@ progress{width:100%;height:20px;accent-color:var(--ink)}
 #phView{display:block;width:100%;border:2px solid var(--ink);image-rendering:pixelated}
 .wideRange{display:flex;align-items:center;gap:10px;margin:12px 0}.wideRange input{flex:1;accent-color:var(--ink)}
 @media (orientation:landscape) and (max-width:900px){.move{gap:4px}.speed input{width:48px}.move .ic{width:42px}.move .play{width:50px}}
+
+#penRow{gap:16px}#eraseRow .btn{min-height:38px}
