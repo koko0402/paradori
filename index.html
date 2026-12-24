@@ -48,7 +48,22 @@
 </svg>
 
 <main id="home">
-  <nav id="tabs"><button class="btn" data-tab="desk">自分の作品</button><button class="btn" data-tab="plaza">広場</button><button class="btn" data-tab="check" hidden>確認</button></nav>
+  <section id="top" hidden>
+    <svg id="town" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="stars" fill="#fff"><path d="M90 30h4v4h-4zM210 74h3v3h-3zM330 22h4v4h-4zM455 60h3v3h-3zM560 26h4v4h-4zM690 70h3v3h-3zM275 120h3v3h-3zM610 118h3v3h-3z"/></g>
+      <path class="far" d="M0 236l70-30 70 30v-22h90v14l60-26 62 26v-34h74v30l58-24 60 24v-16h84v20l64-28 68 28v-18h40v90H0z"/>
+      <path class="near" d="M0 262h40l52-32 52 32h34v-20h96v22l62-36 62 36h40v-26h88v28l54-32 56 32h42v-22h122v74H0z"/>
+      <g class="lit"><path d="M84 262h16v16H84zM206 256h14v14h-14zM236 256h14v14h-14zM328 252h16v16h-16zM466 254h14v14h-14zM582 260h16v16h-16zM716 262h14v14h-14z"/></g>
+    </svg>
+    <div class="street">
+      <h1 aria-label="ぱらどり"><i>ぱ</i><i>ら</i><i>ど</i><i>り</i></h1>
+      <div class="cable"><svg class="bird" id="stroll"><use href="#bird"/></svg></div>
+      <div class="signs"><button class="sign go" id="tNew"><svg><use href="#i-pen"/></svg>描く</button><button class="sign pic" id="tLast" hidden><img alt=""><span>つづき</span></button></div>
+      <div class="cable"></div>
+      <div class="signs"><button class="sign" id="tDesk">自分の作品</button><button class="sign" id="tPlaza">広場</button><button class="sign" id="tCheck" hidden>確認</button></div>
+    </div>
+  </section>
+  <nav id="tabs"><button class="btn" data-tab="top">ホーム</button><button class="btn" data-tab="desk">自分の作品</button><button class="btn" data-tab="plaza">広場</button><button class="btn" data-tab="check" hidden>確認</button></nav>
   <header class="hero">
     <svg class="bird big"><use href="#bird"/></svg>
     <h1>ぱらどり</h1>

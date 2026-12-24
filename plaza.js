@@ -28,7 +28,9 @@ async function sent(){const l=store.get('sent',[]);$('sent').hidden=true;if(!l.l
     li.append(b,s,d);return li}))}
 async function check(){$('waits').replaceChildren();$('waitsMsg').textContent='読み込み中';
   try{const r=await call('queue',{key:true});$('waits').append(...r.posts.map(p=>postCard(p,true)));$('waitsMsg').textContent=r.posts.length?'':'確認待ちはありません。'}catch(e){$('waitsMsg').textContent=e.message}}
-function tab(t){for(const k of['desk','plaza','check'])$(k).hidden=k!==t;press('tabs',b=>b.dataset.tab===t);if(t==='plaza')plaza();if(t==='check')check()}
+function sky(){const h=new Date().getHours();$('top').className=h<5||h>=19?'night':h<9?'dawn':h<16?'':'dusk'}
+$('tNew').onclick=()=>$('new').click();$('tDesk').onclick=()=>tab('desk');$('tPlaza').onclick=()=>tab('plaza');$('tCheck').onclick=()=>tab('check');
+function tab(t){sky();for(const k of['top','desk','plaza','check'])$(k).hidden=k!==t;press('tabs',b=>b.dataset.tab===t);if(t==='plaza')plaza();if(t==='check')check()}
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 
 /* ---------- 見る ---------- */
@@ -67,6 +69,6 @@ $('postForm').onsubmit=async e=>{e.preventDefault();const go=$('postGo');if(go.d
 
 /* ---------- 確認用の鍵 ---------- */
 function useKey(){const m=location.hash.match(/^#key=([0-9a-f]{48})$/);if(m){store.set('key',m[1]);history.replaceState(null,'',location.pathname)}
-  $('tabs').querySelector('[data-tab=check]').hidden=!store.get('key','');return!!m}
+  $('tabs').querySelector('[data-tab=check]').hidden=$('tCheck').hidden=!store.get('key','');return!!m}
 addEventListener('hashchange',()=>{if(useKey()&&!$('home').hidden)tab('check')});
-tab(useKey()?'check':'desk');vIcon();
+tab(useKey()?'check':'top');vIcon();
